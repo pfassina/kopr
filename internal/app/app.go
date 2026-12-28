@@ -782,6 +782,10 @@ func (a *App) View() string {
 
 	result := main + "\n" + a.status.View()
 
+	if showTree && a.tree.ShowingHelp() {
+		result = overlayCenter(result, a.tree.HelpView(), a.width, a.height)
+	}
+
 	// Overlay which-key popup
 	if a.leader.showHelp {
 		wkView := a.whichKey.View()
