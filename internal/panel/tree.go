@@ -400,16 +400,6 @@ func (t Tree) View() string {
 		viewHeight = 0
 	}
 
-	// Reserve space for help if showing
-	helpLines := 0
-	if t.showHelp {
-		helpLines = 14 // help box height
-		viewHeight -= helpLines
-		if viewHeight < 0 {
-			viewHeight = 0
-		}
-	}
-
 	markerSelected := lipgloss.NewStyle().Foreground(th.Accent).Render("\u258e")
 	markerYanked := lipgloss.NewStyle().Foreground(th.Accent).Render("\u258e")
 	markerCut := lipgloss.NewStyle().Foreground(th.Dim).Render("\u258e")
@@ -465,10 +455,6 @@ func (t Tree) View() string {
 		b.WriteByte('\n')
 	}
 
-	if t.showHelp {
-		b.WriteString(t.renderHelp())
-	}
-
 	return b.String()
 }
 
@@ -482,15 +468,15 @@ func (t Tree) isInClipboard(path string) bool {
 	return false
 }
 
-func (t Tree) renderHelp() string {
+// HelpView sizes the popup to its contents, independently of the tree width.
+func (t Tree) HelpView() string {
 	th := t.theme
 	dim := lipgloss.NewStyle().Foreground(th.Dim)
 	key := lipgloss.NewStyle().Foreground(th.Accent).Bold(true)
 	border := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
 		BorderForeground(th.Border).
-		Padding(0, 1).
-		Width(t.width - 6)
+		Padding(1, 2)
 
 	lines := []struct{ k, v string }{
 		{"j/k", "Navigate"},
@@ -509,7 +495,7 @@ func (t Tree) renderHelp() string {
 
 	var sb strings.Builder
 	for _, l := range lines {
-		fmt.Fprintf(&sb, "  %s  %s\n", key.Render(fmt.Sprintf("%-5s", l.k)), dim.Render(l.v))
+		fmt.Fprintf(&sb, "%s  %s\n", key.Render(fmt.Sprintf("%-5s", l.k)), dim.Render(l.v))
 	}
 
 	return border.Render(strings.TrimRight(sb.String(), "\n"))
